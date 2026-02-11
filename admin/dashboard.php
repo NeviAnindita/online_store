@@ -102,8 +102,15 @@ $tablesSQL = [
             total_amount DECIMAL(10,2) NOT NULL,
             status VARCHAR(20) DEFAULT 'pending',
             payment_method VARCHAR(50),
+            payment_proof VARCHAR(255),
+            payment_date DATETIME,
+            payment_status VARCHAR(20) DEFAULT 'pending',
             shipping_address TEXT,
-            order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            shipping_courier VARCHAR(50),
+            tracking_number VARCHAR(100),
+            notes TEXT,
+            order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         )
     ",
     'order_items' => "

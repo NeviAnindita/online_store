@@ -57,8 +57,12 @@ $pdo->exec("
         shipping_address TEXT,
         shipping_courier VARCHAR(50),
         tracking_number VARCHAR(100),
+        payment_proof VARCHAR(255),
+        payment_date DATETIME,
+        payment_status VARCHAR(20) DEFAULT 'pending',
         notes TEXT,
-        order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     )
 ");
 
@@ -907,6 +911,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order'])) {
                                 <div class="info-label">Metode Pembayaran</div>
                                 <div class="info-value"><?php echo htmlspecialchars($order['payment_method'] ?? 'Transfer Bank'); ?></div>
                             </div>
+
+                            <?php if (strpos($order['payment_method'], 'transfer') !== false): ?>
+                                <div class="info-item mt-3">
+                                    <div class="info-label">Bukti Pembayaran</div>
+                                    <div class="info-value">
+                                        <?php if (!empty($order['payment_proof'])): ?>
+                                            <span class="badge bg-success mb-2">Sudah Upload</span><br>
+                                            <a href="uploads/payments/<?php echo $order['payment_proof']; ?>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-image"></i> Lihat Bukti
+                                            </a>
+                                        <?php else: ?>
+                                            <span class="badge bg-warning text-dark mb-2">Belum Upload</span><br>
+                                            <?php if ($order['status'] == 'pending'): ?>
+                                                <a href="upload-payment.php?order_id=<?php echo $order['id']; ?>" class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-upload"></i> Upload Sekarang
+                                                </a>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                             
                             <?php if (!empty($order['notes'])): ?>
                                 <div class="info-item mt-20">

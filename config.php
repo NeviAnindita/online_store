@@ -29,6 +29,28 @@ try {
     );
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+    // Perbaikan Database: Tambah kolom jika belum ada
+    $check_orders = $pdo->query("SHOW COLUMNS FROM orders LIKE 'payment_proof'");
+    if ($check_orders->rowCount() == 0) {
+        $pdo->exec("ALTER TABLE orders ADD COLUMN payment_proof VARCHAR(255) AFTER payment_method");
+        $pdo->exec("ALTER TABLE orders ADD COLUMN payment_date DATETIME AFTER payment_proof");
+        $pdo->exec("ALTER TABLE orders ADD COLUMN payment_status VARCHAR(20) DEFAULT 'pending' AFTER payment_date");
+    }
+    
+    // Tambah updated_at jika belum ada
+    $check_updated = $pdo->query("SHOW COLUMNS FROM orders LIKE 'updated_at'");
+    if ($check_updated->rowCount() == 0) {
+        $pdo->exec("ALTER TABLE orders ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP");
+    }
+
+    // Tambah tracking_number dll jika belum ada
+    $check_tracking = $pdo->query("SHOW COLUMNS FROM orders LIKE 'tracking_number'");
+    if ($check_tracking->rowCount() == 0) {
+        $pdo->exec("ALTER TABLE orders ADD COLUMN shipping_courier VARCHAR(50) AFTER shipping_address");
+        $pdo->exec("ALTER TABLE orders ADD COLUMN tracking_number VARCHAR(100) AFTER shipping_courier");
+        $pdo->exec("ALTER TABLE orders ADD COLUMN notes TEXT AFTER tracking_number");
+    }
 } catch(PDOException $e) {
     die("Database connection failed: " . $e->getMessage());
 }

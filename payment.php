@@ -64,14 +64,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['upload_payment'])) {
         
         if (in_array($file['type'], $allowed_types) && $file['size'] <= $max_size) {
             // Buat folder uploads jika belum ada
-            if (!is_dir('../assets/images/payments')) {
-                mkdir('../assets/images/payments', 0777, true);
+            if (!is_dir('uploads/payments')) {
+                mkdir('uploads/payments', 0777, true);
             }
             
             // Generate nama file unik
             $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
             $proof_image = 'payment_' . $order_id . '_' . time() . '.' . $extension;
-            $upload_path = '../assets/images/payments/' . $proof_image;
+            $upload_path = 'uploads/payments/' . $proof_image;
             
             if (!move_uploaded_file($file['tmp_name'], $upload_path)) {
                 $upload_errors[] = "Gagal mengupload file";
@@ -94,10 +94,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['upload_payment'])) {
                 UPDATE orders 
                 SET status = 'processing', 
                     payment_method = ?,
+                    payment_proof = ?,
+                    payment_date = ?,
                     updated_at = NOW()
                 WHERE id = ?
             ");
-            $stmt->execute([$payment_method, $order_id]);
+            $stmt->execute([$payment_method, $proof_image, $payment_date, $order_id]);
             
             // Simpan info pembayaran (simpan di notes atau buat tabel terpisah)
             $payment_info = "Pembayaran via $payment_method" . 
@@ -228,7 +230,7 @@ require_once 'includes/header.php';
             </div>
             
             <!-- Form Upload Bukti Transfer -->
-            <?php if ($order['payment_method'] == 'transfer'): ?>
+            <?php if (strpos($order['payment_method'], 'transfer') !== false): ?>
             <div class="payment-form">
                 <div class="form-card">
                     <h2>Upload Bukti Transfer</h2>

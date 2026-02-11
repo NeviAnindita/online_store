@@ -286,6 +286,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_status'])) {
                             echo $paymentText[$paymentMethod] ?? ucfirst($paymentMethod);
                             ?>
                         </p>
+                        <?php if (!empty($order['payment_proof'])): ?>
+                            <p><strong>Bukti Transfer:</strong><br>
+                                <a href="../uploads/payments/<?php echo $order['payment_proof']; ?>" target="_blank" class="btn btn-sm btn-info text-white mt-1">
+                                    <i class="bi bi-image"></i> Lihat Bukti Transfer
+                                </a>
+                            </p>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

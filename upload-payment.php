@@ -27,7 +27,7 @@ if (!$order) {
     redirect('orders.php');
 }
 
-if ($order['payment_method'] !== 'transfer') {
+if (strpos($order['payment_method'], 'transfer') === false) {
     $_SESSION['message'] = "Metode pembayaran ini tidak memerlukan upload bukti";
     $_SESSION['message_type'] = 'error';
     redirect("order-detail.php?id=$order_id");
