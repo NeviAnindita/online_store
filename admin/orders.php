@@ -868,25 +868,30 @@ if ($hasPaymentProofColumn) {
                                             </td>
                                             <?php if ($hasPaymentProofColumn): ?>
                                             <td>
-                                                <?php if (!empty($paymentProof) && file_exists($paymentProof)): ?>
-                                                    <div class="file-preview" onclick="viewProof('<?php echo $paymentProof; ?>', <?php echo $order['id']; ?>)">
-                                                        <?php if ($isImage): ?>
-                                                            <img src="<?php echo $paymentProof; ?>" 
+                                                <?php if (!empty($order['payment_proof'])): ?>
+                                                    <?php 
+                                                    $paymentProofPath = getPaymentProofPath($order['payment_proof']);
+                                                    $fileExists = file_exists($paymentProofPath);
+                                                    $ext = strtolower(pathinfo($order['payment_proof'], PATHINFO_EXTENSION));
+                                                    $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                                    ?>
+                                                    <div class="file-preview" onclick="viewProof('<?php echo $paymentProofPath; ?>', <?php echo $order['id']; ?>)">
+                                                        <?php if ($fileExists && $isImage): ?>
+                                                            <img src="<?php echo $paymentProofPath; ?>" 
                                                                  alt="Bukti Transfer" 
-                                                                 style="max-width: 80px; max-height: 60px;">
+                                                                 style="max-width: 80px; max-height: 60px; object-fit: contain;">
                                                         <?php else: ?>
-                                                            <div class="text-center">
-                                                                <i class="<?php echo getFileIcon(mime_content_type($paymentProof)); ?> file-icon"></i><br>
+                                                            <div class="text-center p-1 border rounded bg-light">
+                                                                <i class="bi <?php echo $isImage ? 'bi-image' : 'bi-file-earmark-pdf'; ?> h4"></i><br>
                                                                 <small>Lihat Bukti</small>
+                                                                <?php if (!$fileExists): ?>
+                                                                    <br><small class="text-danger" style="font-size: 10px;">(File Not Found)</small>
+                                                                <?php endif; ?>
                                                             </div>
                                                         <?php endif; ?>
                                                     </div>
-                                                <?php elseif (!empty($order['payment_proof'])): ?>
-                                                    <span class="proof-badge proof-no">
-                                                        File Hilang
-                                                    </span>
                                                 <?php elseif (strpos($order['payment_method'] ?? '', 'transfer') !== false): ?>
-                                                    <span class="proof-badge proof-no">
+                                                    <span class="badge bg-warning text-dark">
                                                         Belum Upload
                                                     </span>
                                                 <?php else: ?>

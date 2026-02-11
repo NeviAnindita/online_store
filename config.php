@@ -31,10 +31,21 @@ try {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
     // Perbaikan Database: Tambah kolom jika belum ada
-    $check_orders = $pdo->query("SHOW COLUMNS FROM orders LIKE 'payment_proof'");
-    if ($check_orders->rowCount() == 0) {
+    // Pastikan kolom payment_proof ada
+    $check_proof = $pdo->query("SHOW COLUMNS FROM orders LIKE 'payment_proof'");
+    if ($check_proof->rowCount() == 0) {
         $pdo->exec("ALTER TABLE orders ADD COLUMN payment_proof VARCHAR(255) AFTER payment_method");
+    }
+    
+    // Pastikan kolom payment_date ada
+    $check_date = $pdo->query("SHOW COLUMNS FROM orders LIKE 'payment_date'");
+    if ($check_date->rowCount() == 0) {
         $pdo->exec("ALTER TABLE orders ADD COLUMN payment_date DATETIME AFTER payment_proof");
+    }
+    
+    // Pastikan kolom payment_status ada
+    $check_status = $pdo->query("SHOW COLUMNS FROM orders LIKE 'payment_status'");
+    if ($check_status->rowCount() == 0) {
         $pdo->exec("ALTER TABLE orders ADD COLUMN payment_status VARCHAR(20) DEFAULT 'pending' AFTER payment_date");
     }
     
@@ -66,7 +77,8 @@ if (!function_exists('isLoggedIn')) {
 
 if (!function_exists('isAdmin')) {
     function isAdmin() {
-        return isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
+        return (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') || 
+               (isset($_SESSION['admin_role']) && $_SESSION['admin_role'] === 'admin');
     }
 }
 

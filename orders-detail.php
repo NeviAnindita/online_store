@@ -838,12 +838,17 @@ $display_order_number = 'ORD-' . str_pad($order['id'] ?? 0, 6, '0', STR_PAD_LEFT
                                 <?php echo ($order['payment_status'] ?? 'pending') == 'paid' ? 'Lunas' : 'Menunggu'; ?>
                             </span>
                         </p>
-                        <?php if (isset($order['payment_proof'])): ?>
-                            <p class="mb-0">
-                                <a href="uploads/payments/<?php echo $order['payment_proof']; ?>" target="_blank" class="btn btn-sm btn-outline">
-                                    <i class="bi bi-image"></i> Lihat Bukti Bayar
+                        <?php if (!empty($order['payment_proof'])): ?>
+                            <div class="mt-2">
+                                <a href="uploads/payments/<?php echo $order['payment_proof']; ?>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-image"></i> Lihat Bukti Transfer
                                 </a>
-                            </p>
+                            </div>
+                        <?php elseif (stripos($order['payment_method'], 'transfer') !== false && $order['status'] == 'pending'): ?>
+                            <div class="mt-2 text-danger" style="font-size: 13px;">
+                                <i class="bi bi-info-circle"></i> Belum upload bukti. <br>
+                                <a href="payment.php?order_id=<?php echo $order['id']; ?>" class="btn btn-sm btn-primary mt-1">Upload Bukti</a>
+                            </div>
                         <?php endif; ?>
                     </div>
                 </div>

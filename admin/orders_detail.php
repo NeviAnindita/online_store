@@ -75,7 +75,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_status'])) {
     $notes = $_POST['notes'] ?? '';
     
     if (in_array($new_status, ['pending', 'processing', 'shipped', 'delivered', 'cancelled'])) {
-        $stmt = $pdo->prepare("UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?");
+        // Jika status diubah ke processing/shipped/delivered, otomatis tandai lunas jika via transfer
+        $payment_sql = "";
+        if (in_array($new_status, ['processing', 'shipped', 'delivered'])) {
+            $payment_sql = ", payment_status = 'paid'";
+        }
+        
+        $stmt = $pdo->prepare("UPDATE orders SET status = ?, updated_at = NOW() $payment_sql WHERE id = ?");
         $stmt->execute([$new_status, $order_id]);
         
         // Add status history
@@ -279,6 +285,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_status'])) {
                             $paymentMethod = $order['payment_method'] ?? '';
                             $paymentText = [
                                 'transfer' => 'Transfer Bank',
+                                'transfer_bca' => 'Transfer BCA',
+                                'transfer_mandiri' => 'Transfer Mandiri',
+                                'transfer_bni' => 'Transfer BNI',
                                 'cod' => 'COD (Bayar di Tempat)',
                                 'ewallet' => 'E-Wallet',
                                 'credit_card' => 'Kartu Kredit'
@@ -286,12 +295,28 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_status'])) {
                             echo $paymentText[$paymentMethod] ?? ucfirst($paymentMethod);
                             ?>
                         </p>
+                        
                         <?php if (!empty($order['payment_proof'])): ?>
-                            <p><strong>Bukti Transfer:</strong><br>
-                                <a href="../uploads/payments/<?php echo $order['payment_proof']; ?>" target="_blank" class="btn btn-sm btn-info text-white mt-1">
-                                    <i class="bi bi-image"></i> Lihat Bukti Transfer
+                            <div class="mt-3 p-3 border rounded bg-light">
+                                <h6 class="mb-2"><i class="bi bi-camera"></i> Bukti Transfer:</h6>
+                                <?php 
+                                $proofPath = '../uploads/payments/' . $order['payment_proof'];
+                                $isImg = in_array(strtolower(pathinfo($order['payment_proof'], PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                ?>
+                                <?php if ($isImg): ?>
+                                    <a href="<?php echo $proofPath; ?>" target="_blank">
+                                        <img src="<?php echo $proofPath; ?>" class="img-thumbnail mb-2" style="max-height: 200px;">
+                                    </a>
+                                <?php endif; ?>
+                                <br>
+                                <a href="<?php echo $proofPath; ?>" target="_blank" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-eye"></i> Lihat Full Size
                                 </a>
-                            </p>
+                            </div>
+                        <?php elseif (stripos($order['payment_method'], 'transfer') !== false): ?>
+                            <div class="alert alert-warning py-2 mt-2" style="font-size: 13px;">
+                                <i class="bi bi-exclamation-triangle"></i> Belum ada bukti transfer.
+                            </div>
                         <?php endif; ?>
                     </div>
                 </div>

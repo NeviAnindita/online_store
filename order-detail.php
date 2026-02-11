@@ -1,35 +1,6 @@
 <?php
-// File: orders-detail.php
-session_start();
-
-// Database configuration - GANTI JIKA PERLU
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'online_store');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-
-// Create database connection
-try {
-    $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME, DB_USER, DB_PASS);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-} catch(PDOException $e) {
-    die("Database connection failed: " . $e->getMessage());
-}
-
-// Helper functions
-function isLoggedIn() {
-    return isset($_SESSION['user_id']);
-}
-
-function isAdmin() {
-    return isset($_SESSION['user_role']) && $_SESSION['user_role'] == 'admin';
-}
-
-function formatRupiah($number) {
-    if (empty($number) || !is_numeric($number)) $number = 0;
-    return 'Rp ' . number_format($number, 0, ',', '.');
-}
+// File: order-detail.php
+require_once 'config.php';
 
 // Check if user is logged in
 if (!isLoggedIn()) {
@@ -909,23 +880,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order'])) {
                         <div class="mt-20">
                             <div class="info-item">
                                 <div class="info-label">Metode Pembayaran</div>
-                                <div class="info-value"><?php echo htmlspecialchars($order['payment_method'] ?? 'Transfer Bank'); ?></div>
+                                <div class="info-value">
+                                    <?php 
+                                    $pMethod = $order['payment_method'] ?? 'transfer';
+                                    echo (stripos($pMethod, 'transfer') !== false) ? 'Transfer Bank' : strtoupper($pMethod);
+                                    ?>
+                                </div>
                             </div>
 
-                            <?php if (strpos($order['payment_method'], 'transfer') !== false): ?>
-                                <div class="info-item mt-3">
-                                    <div class="info-label">Bukti Pembayaran</div>
-                                    <div class="info-value">
+                            <?php if (stripos($order['payment_method'] ?? '', 'transfer') !== false): ?>
+                                <div class="info-item mt-4 p-3 bg-light border rounded">
+                                    <div class="info-label fw-bold"><i class="bi bi-credit-card"></i> Status Bukti Transfer</div>
+                                    <div class="info-value mt-2">
                                         <?php if (!empty($order['payment_proof'])): ?>
-                                            <span class="badge bg-success mb-2">Sudah Upload</span><br>
+                                            <div class="text-success mb-2">
+                                                <i class="bi bi-check-circle-fill"></i> Bukti sudah diunggah
+                                            </div>
                                             <a href="uploads/payments/<?php echo $order['payment_proof']; ?>" target="_blank" class="btn btn-sm btn-outline-primary">
-                                                <i class="bi bi-image"></i> Lihat Bukti
+                                                <i class="bi bi-image"></i> Lihat Bukti Saya
                                             </a>
                                         <?php else: ?>
-                                            <span class="badge bg-warning text-dark mb-2">Belum Upload</span><br>
+                                            <div class="text-danger mb-2">
+                                                <i class="bi bi-exclamation-circle-fill"></i> Bukti belum diunggah
+                                            </div>
                                             <?php if ($order['status'] == 'pending'): ?>
-                                                <a href="upload-payment.php?order_id=<?php echo $order['id']; ?>" class="btn btn-sm btn-primary">
-                                                    <i class="bi bi-upload"></i> Upload Sekarang
+                                                <a href="payment.php?order_id=<?php echo $order['id']; ?>" class="btn btn-primary">
+                                                    <i class="bi bi-upload"></i> Bayar & Upload Bukti
                                                 </a>
                                             <?php endif; ?>
                                         <?php endif; ?>
